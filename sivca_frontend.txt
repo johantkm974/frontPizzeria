@@ -1,0 +1,2502 @@
+=== ESTRUCTURA (25 archivos) ===
+.env.example
+index.html
+package.json
+vite.config.js
+src\App.jsx
+src\index.css
+src\main.jsx
+src\components\AdminLayout.jsx
+src\components\Navbar.jsx
+src\components\ProtectedRoute.jsx
+src\context\AuthContext.jsx
+src\context\CartContext.jsx
+src\pages\admin\AuditoriaPage.jsx
+src\pages\admin\DashboardPage.jsx
+src\pages\admin\InsumosPage.jsx
+src\pages\admin\LoginPage.jsx
+src\pages\admin\OrdenesCompraPage.jsx
+src\pages\admin\ProductosPage.jsx
+src\pages\admin\ProveedoresPage.jsx
+src\pages\admin\UsuariosRolesPage.jsx
+src\pages\admin\VentasPage.jsx
+src\pages\web\CheckoutPage.jsx
+src\pages\web\HomePage.jsx
+src\pages\web\TrackingPage.jsx
+src\services\api.js
+
+==================== .env.example ====================
+VITE_API_URL=http://127.0.0.1:8000/api
+
+
+==================== index.html ====================
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PizzerÃ­a Artesanal La Romana â€” SIVCA</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+
+==================== package.json ====================
+{
+  "name": "sivca-la-romana-frontend",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "lucide-react": "^0.454.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.27.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.3",
+    "vite": "^5.4.10"
+  }
+}
+
+
+==================== vite.config.js ====================
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+  },
+});
+
+
+==================== src\App.jsx ====================
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import AdminLayout from './components/AdminLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+
+import HomePage from './pages/web/HomePage';
+import CheckoutPage from './pages/web/CheckoutPage';
+import TrackingPage from './pages/web/TrackingPage';
+
+import LoginPage from './pages/admin/LoginPage';
+import DashboardPage from './pages/admin/DashboardPage';
+import VentasPage from './pages/admin/VentasPage';
+import InsumosPage from './pages/admin/InsumosPage';
+import OrdenesCompraPage from './pages/admin/OrdenesCompraPage';
+import ProductosPage from './pages/admin/ProductosPage';
+import ProveedoresPage from './pages/admin/ProveedoresPage';
+import UsuariosRolesPage from './pages/admin/UsuariosRolesPage';
+import AuditoriaPage from './pages/admin/AuditoriaPage';
+
+function PublicLayout({ children }) {
+  return (
+    <>
+      <Navbar />
+      {children}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Sitio Web PÃºblico (Clientes) */}
+      <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+      <Route path="/checkout" element={<PublicLayout><CheckoutPage /></PublicLayout>} />
+      <Route path="/seguimiento" element={<PublicLayout><TrackingPage /></PublicLayout>} />
+      <Route path="/login" element={<PublicLayout><LoginPage /></PublicLayout>} />
+
+      {/* Panel Administrativo (JWT + RBAC) */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute roles={['ADMIN', 'SUPERVISOR', 'ALMACENERO']}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route
+          index
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SUPERVISOR']}>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="ventas"
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SUPERVISOR']}>
+              <VentasPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="insumos" element={<InsumosPage />} />
+        <Route path="ordenes-compra" element={<OrdenesCompraPage />} />
+        <Route
+          path="productos"
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SUPERVISOR']}>
+              <ProductosPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="proveedores"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <ProveedoresPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="usuarios"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <UsuariosRolesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="auditoria"
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SUPERVISOR']}>
+              <AuditoriaPage />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+
+==================== src\index.css ====================
+:root {
+  --primary: #b91c1c;
+  --primary-dark: #991b1b;
+  --accent: #d97706;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
+  --purple: #6d28d9;
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* Navbar */
+.navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.navbar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 1.22rem;
+  color: var(--primary);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.nav-link {
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+.nav-link:hover { background: #f1f5f9; }
+
+/* Public Layout */
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.hero {
+  background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 62%, #d97706 100%);
+  color: #fff;
+  padding: 2.2rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 1.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.hero h1 { font-size: 1.95rem; margin-bottom: 0.35rem; }
+.hero p { opacity: 0.94; max-width: 620px; font-size: 0.96rem; }
+
+/* Category Tabs */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+.tab {
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  color: #334155;
+}
+.tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* Grid & Cards */
+.grid-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 1.35rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-body { padding: 1.15rem; flex: 1; display: flex; flex-direction: column; gap: 0.55rem; }
+.product-img { width: 100%; height: 185px; object-fit: cover; background: #e2e8f0; }
+.price { font-size: 1.32rem; font-weight: 800; color: var(--primary); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: opacity 0.15s, background 0.15s;
+}
+.btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-secondary { background: #e2e8f0; color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-info { background: var(--info); color: #fff; }
+.btn-sm { padding: 0.36rem 0.68rem; font-size: 0.8rem; }
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+.badge-gray { background: #e2e8f0; color: #475569; }
+
+/* Forms */
+.form-group { display: flex; flex-direction: column; gap: 0.32rem; margin-bottom: 0.85rem; }
+.form-group label { font-size: 0.84rem; font-weight: 600; color: #334155; }
+.input, select, textarea {
+  padding: 0.58rem 0.78rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  background: #fff;
+  color: var(--text);
+}
+.input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(185, 28, 28, 0.18);
+  border-color: var(--primary);
+}
+
+/* Alerts */
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: 9px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+.alert-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* Admin Shell (Matches Prototype Fig. 9) */
+.admin-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 255px;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 1.2rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  flex-shrink: 0;
+}
+.sidebar-brand {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f87171;
+  padding: 0.3rem 0.65rem 0.85rem;
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 0.5rem;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.sidebar-link:hover, .sidebar-link.active {
+  background: #1e293b;
+  color: #ffffff;
+  border-left: 3px solid #ef4444;
+}
+.admin-main { flex: 1; padding: 1.5rem 1.8rem; overflow-x: auto; }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+/* KPIs & Charts */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.kpi-value { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  height: 145px;
+  padding: 1rem 0.5rem 0.2rem;
+}
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+}
+.chart-bar {
+  width: 64%;
+  max-width: 48px;
+  min-height: 6px;
+  background: linear-gradient(180deg, #dc2626, #f97316);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.25s;
+}
+.chart-val { font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+.chart-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
+
+/* Tables */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 0.76rem; text-transform: uppercase; }
+tr:last-child td { border-bottom: none; }
+
+.two-col { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.35rem; align-items: start; }
+.json-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 300px;
+}
+.steps-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+}
+.step-pill {
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #64748b;
+}
+.step-pill.done { background: #dcfce7; color: #166534; }
+.step-pill.current { background: #2563eb; color: #ffffff; }
+
+@media (max-width: 960px) {
+  .two-col { grid-template-columns: 1fr; }
+  .admin-shell { flex-direction: column; }
+  .sidebar { width: 100%; }
+}
+
+
+==================== src\main.jsx ====================
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <App />
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </React.StrictMode>
+);
+
+
+==================== src\components\AdminLayout.jsx ====================
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  Package,
+  ClipboardList,
+  Pizza,
+  Truck,
+  Users,
+  FileSearch,
+  LogOut,
+  ExternalLink,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+export default function AdminLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const isAdmin = user?.rol === 'ADMIN';
+  const isSupervisor = user?.rol === 'SUPERVISOR';
+  const isGerencia = isAdmin || isSupervisor;
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  return (
+    <div className="admin-shell">
+      <aside className="sidebar">
+        <div className="sidebar-brand">SIVCA ADMIN</div>
+        <div style={{ fontSize: '0.82rem', color: '#94a3b8', padding: '0 0.65rem 0.9rem' }}>
+          <strong style={{ color: '#f8fafc' }}>{user?.name}</strong><br />
+          <span className="badge badge-info" style={{ marginTop: 4 }}>{user?.rol} â€¢ JWT</span>
+        </div>
+
+        {isGerencia && (
+          <>
+            <NavLink to="/admin" end className="sidebar-link">
+              <LayoutDashboard size={17} /> Dashboard
+            </NavLink>
+            <NavLink to="/admin/ventas" className="sidebar-link">
+              <ShoppingBag size={17} /> Ventas Realizadas
+            </NavLink>
+          </>
+        )}
+
+        <NavLink to="/admin/insumos" className="sidebar-link">
+          <Package size={17} /> AlmacÃ©n / Kardex
+        </NavLink>
+
+        <NavLink to="/admin/ordenes-compra" className="sidebar-link">
+          <ClipboardList size={17} /> Ã“rdenes de Compra
+        </NavLink>
+
+        {isGerencia && (
+          <NavLink to="/admin/productos" className="sidebar-link">
+            <Pizza size={17} /> Pizzas y Recetas
+          </NavLink>
+        )}
+
+        {isAdmin && (
+          <>
+            <NavLink to="/admin/proveedores" className="sidebar-link">
+              <Truck size={17} /> Proveedores
+            </NavLink>
+            <NavLink to="/admin/usuarios" className="sidebar-link">
+              <Users size={17} /> Roles y Usuarios
+            </NavLink>
+          </>
+        )}
+
+        {isGerencia && (
+          <NavLink to="/admin/auditoria" className="sidebar-link">
+            <FileSearch size={17} /> AuditorÃ­a Logs
+          </NavLink>
+        )}
+
+        <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #1e293b' }}>
+          <NavLink to="/" className="sidebar-link">
+            <ExternalLink size={17} /> Ver Sitio Web
+          </NavLink>
+          <button
+            onClick={handleLogout}
+            className="sidebar-link"
+            style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', color: '#fca5a5' }}
+          >
+            <LogOut size={17} /> Cerrar SesiÃ³n
+          </button>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+
+==================== src\components\Navbar.jsx ====================
+import { Link } from 'react-router-dom';
+import { Pizza, ShoppingCart, Search, ShieldCheck } from 'lucide-react';
+import { useCart } from '../context/CartContext';
+
+export default function Navbar() {
+  const { totalItems } = useCart();
+
+  return (
+    <header className="navbar">
+      <div className="navbar-inner">
+        <Link to="/" className="brand">
+          <Pizza size={25} />
+          <span>LA ROMANA</span>
+        </Link>
+        <nav className="nav-links">
+          <Link to="/" className="nav-link">MenÃº</Link>
+          <Link to="/seguimiento" className="nav-link">
+            <Search size={15} /> Seguimiento
+          </Link>
+          <Link to="/checkout" className="btn btn-primary btn-sm">
+            <ShoppingCart size={15} /> Carrito ({totalItems})
+          </Link>
+          <Link to="/login" className="nav-link" title="Acceso Administrativo JWT">
+            <ShieldCheck size={16} /> Admin
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+
+==================== src\components\ProtectedRoute.jsx ====================
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export default function ProtectedRoute({ children, roles }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.rol)) {
+    return <Navigate to={user.rol === 'ALMACENERO' ? '/admin/insumos' : '/admin'} replace />;
+  }
+  return children;
+}
+
+
+==================== src\context\AuthContext.jsx ====================
+import { createContext, useContext, useState } from 'react';
+import api from '../services/api';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('sivca_user');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  const login = async (email, password) => {
+    const { data } = await api.post('/auth/login', { email, password });
+    const jwt = data.access_token || data.token;
+    localStorage.setItem('sivca_jwt', jwt);
+    localStorage.setItem('sivca_user', JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Ignorar si el token JWT ya venciÃ³
+    }
+    localStorage.removeItem('sivca_jwt');
+    localStorage.removeItem('sivca_user');
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
+
+
+==================== src\context\CartContext.jsx ====================
+import { createContext, useContext, useEffect, useState } from 'react';
+
+const CartContext = createContext(null);
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState(() => {
+    const saved = localStorage.getItem('sivca_cart');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sivca_cart', JSON.stringify(items));
+  }, [items]);
+
+  const addToCart = (producto) => {
+    setItems((prev) => {
+      const existing = prev.find((i) => i.id === producto.id);
+      if (existing) {
+        if (existing.cantidad >= producto.stock_disponible) return prev;
+        return prev.map((i) =>
+          i.id === producto.id ? { ...i, cantidad: i.cantidad + 1, stock_disponible: producto.stock_disponible } : i
+        );
+      }
+      return [...prev, { ...producto, cantidad: 1 }];
+    });
+  };
+
+  const updateQty = (id, delta) => {
+    setItems((prev) =>
+      prev
+        .map((i) => {
+          if (i.id !== id) return i;
+          const next = i.cantidad + delta;
+          if (next > i.stock_disponible) return i;
+          return { ...i, cantidad: next };
+        })
+        .filter((i) => i.cantidad > 0)
+    );
+  };
+
+  const clearCart = () => setItems([]);
+
+  const totalItems = items.reduce((acc, i) => acc + i.cantidad, 0);
+  const totalPrice = items.reduce((acc, i) => acc + Number(i.precio) * i.cantidad, 0);
+
+  return (
+    <CartContext.Provider
+      value={{ items, addToCart, updateQty, clearCart, totalItems, totalPrice }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export const useCart = () => useContext(CartContext);
+
+
+==================== src\pages\admin\AuditoriaPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api from '../../services/api';
+
+export default function AuditoriaPage() {
+  const [logs, setLogs] = useState([]);
+  const [entidad, setEntidad] = useState('');
+
+  const cargar = () => {
+    api.get('/admin/auditoria', { params: entidad ? { entidad } : {} })
+      .then((res) => setLogs(res.data));
+  };
+
+  useEffect(() => { cargar(); }, [entidad]);
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h2>BitÃ¡cora de AuditorÃ­a del Sistema (auditoria_sistema)</h2>
+          <p style={{ fontSize: '0.85rem', color: '#64748b' }}>
+            Registro inmutable (append-only) con snapshots JSON de valores anteriores/nuevos e IP de origen.
+          </p>
+        </div>
+        <select value={entidad} onChange={(e) => setEntidad(e.target.value)}>
+          <option value="">Todas las entidades</option>
+          <option value="ventas">ventas</option>
+          <option value="insumos">insumos</option>
+          <option value="ordenes_compra">ordenes_compra</option>
+          <option value="productos">productos</option>
+          <option value="proveedores">proveedores</option>
+          <option value="users">users</option>
+        </select>
+      </div>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha / Hora</th>
+              <th>Usuario / Rol</th>
+              <th>AcciÃ³n</th>
+              <th>Entidad</th>
+              <th>Datos Anteriores</th>
+              <th>Datos Nuevos (JSON)</th>
+              <th>IP Origen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {logs.map((l) => (
+              <tr key={l.id}>
+                <td><small>{new Date(l.created_at).toLocaleString('es-PE')}</small></td>
+                <td>
+                  <strong>{l.usuario?.name || 'Sistema (Web)'}</strong><br />
+                  {l.usuario?.rol && <span className="badge badge-gray">{l.usuario.rol.nombre}</span>}
+                </td>
+                <td><span className="badge badge-purple">{l.accion}</span></td>
+                <td><code>{l.entidad}{l.registro_id ? ` #${l.registro_id}` : ''}</code></td>
+                <td>
+                  {l.datos_anteriores ? (
+                    <div className="json-box">{JSON.stringify(l.datos_anteriores, null, 2)}</div>
+                  ) : (
+                    <small style={{ color: '#94a3b8' }}>â€”</small>
+                  )}
+                </td>
+                <td>
+                  {l.datos_nuevos ? (
+                    <div className="json-box">{JSON.stringify(l.datos_nuevos, null, 2)}</div>
+                  ) : (
+                    <small style={{ color: '#94a3b8' }}>â€”</small>
+                  )}
+                </td>
+                <td><code>{l.ip_origen || '127.0.0.1'}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\DashboardPage.jsx ====================
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle } from 'lucide-react';
+import api from '../../services/api';
+
+export default function DashboardPage() {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    api.get('/admin/dashboard').then((res) => setData(res.data));
+  }, []);
+
+  if (!data) return <p>Cargando Dashboard Gerencial...</p>;
+
+  const { kpis, serie_semanal, insumos_alerta, ultimas_ventas } = data;
+  const maxBar = Math.max(...(serie_semanal || []).map((s) => s.total), 100);
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>Dashboard Gerencial</h2>
+        <span className="badge badge-info">KPIs en Tiempo Real â€¢ JWT</span>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div className="kpi-label">Ventas Hoy</div>
+          <div className="kpi-value">{kpis.ventas_hoy}</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">Recaudado Hoy</div>
+          <div className="kpi-value" style={{ color: '#16a34a' }}>S/ {kpis.recaudado_hoy.toFixed(2)}</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">En Cocina</div>
+          <div className="kpi-value" style={{ color: '#2563eb' }}>{kpis.pedidos_en_cocina}</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">Alertas Stock</div>
+          <div className="kpi-value" style={{ color: kpis.alertas_stock > 0 ? '#dc2626' : '#16a34a' }}>
+            {kpis.alertas_stock}
+          </div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">OC Pendientes</div>
+          <div className="kpi-value" style={{ color: '#d97706' }}>{kpis.oc_pendientes}</div>
+        </div>
+      </div>
+
+      {insumos_alerta.length > 0 && (
+        <div className="alert alert-danger" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem' }}>
+          <div>
+            <strong style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <AlertTriangle size={17} /> ALERTAS DE STOCK MÃNIMO:
+            </strong>
+            {insumos_alerta.map((i) => (
+              <span key={i.id} style={{ marginRight: 14, display: 'inline-block' }}>
+                â€¢ <strong>{i.nombre}:</strong> {i.stock_actual}/{i.stock_minimo} {i.unidad_medida}
+              </span>
+            ))}
+          </div>
+          <Link to="/admin/ordenes-compra" className="btn btn-danger btn-sm">
+            Emitir Orden de Compra
+          </Link>
+        </div>
+      )}
+
+      <div className="card" style={{ marginBottom: '1.35rem' }}>
+        <div className="card-body">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3>Ingresos Ãšltimos 7 DÃ­as (S/)</h3>
+            <span className="badge badge-success">Total Acumulado: S/ {kpis.recaudado_total.toFixed(2)}</span>
+          </div>
+          <div className="chart-bars">
+            {serie_semanal?.map((item) => (
+              <div key={item.fecha} className="chart-col">
+                <span className="chart-val">S/ {item.total.toFixed(0)}</span>
+                <div
+                  className="chart-bar"
+                  style={{ height: `${Math.max(8, Math.round((item.total / maxBar) * 95))}%` }}
+                />
+                <span className="chart-lbl">{item.dia}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="page-header" style={{ marginBottom: '0.6rem' }}>
+        <h3>Ventas Realizadas Recientes</h3>
+        <Link to="/admin/ventas" className="btn btn-secondary btn-sm">Ver todas â†’</Link>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CÃ³digo</th>
+              <th>Cliente</th>
+              <th>Pago</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ultimas_ventas.map((v) => (
+              <tr key={v.id}>
+                <td><strong>{v.codigo_venta}</strong></td>
+                <td>{v.cliente?.nombre_completo}</td>
+                <td><span className="badge badge-success">{v.metodo_pago?.codigo}</span></td>
+                <td><strong>S/ {Number(v.total).toFixed(2)}</strong></td>
+                <td><span className="badge badge-info">{v.estado_pedido}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\InsumosPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api, { extractErrorMessage } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+
+export default function InsumosPage() {
+  const { user } = useAuth();
+  const canOperate = ['ADMIN', 'ALMACENERO'].includes(user?.rol);
+  const isAdmin = user?.rol === 'ADMIN';
+
+  const [insumos, setInsumos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const [movForm, setMovForm] = useState({ insumo_id: '', tipo: 'ENTRADA', cantidad: 10, motivo: '' });
+  const [nuevoInsumo, setNuevoInsumo] = useState({ categoria_insumo_id: '', nombre: '', unidad_medida: 'porciones', stock_actual: 10, stock_minimo: 5 });
+
+  const cargar = async () => {
+    const [resIns, resCat, resMov] = await Promise.all([
+      api.get('/insumos'),
+      api.get('/categorias-insumo'),
+      api.get('/movimientos'),
+    ]);
+    setInsumos(resIns.data);
+    setCategorias(resCat.data);
+    setMovimientos(resMov.data);
+    if (!movForm.insumo_id && resIns.data.length > 0) {
+      setMovForm((f) => ({ ...f, insumo_id: String(resIns.data[0].id) }));
+    }
+    if (!nuevoInsumo.categoria_insumo_id && resCat.data.length > 0) {
+      setNuevoInsumo((f) => ({ ...f, categoria_insumo_id: String(resCat.data[0].id) }));
+    }
+  };
+
+  useEffect(() => { cargar(); }, []);
+
+  const registrarMovimiento = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await api.post('/movimientos', {
+        ...movForm,
+        insumo_id: Number(movForm.insumo_id),
+        cantidad: Number(movForm.cantidad),
+      });
+      setMsg('Movimiento registrado en Kardex y auditado correctamente.');
+      setMovForm((f) => ({ ...f, motivo: '' }));
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al registrar movimiento.'));
+    }
+  };
+
+  const crearInsumo = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await api.post('/admin/insumos', {
+        ...nuevoInsumo,
+        categoria_insumo_id: Number(nuevoInsumo.categoria_insumo_id),
+        stock_actual: Number(nuevoInsumo.stock_actual),
+        stock_minimo: Number(nuevoInsumo.stock_minimo),
+      });
+      setMsg('Nuevo insumo registrado en almacÃ©n.');
+      setNuevoInsumo((f) => ({ ...f, nombre: '' }));
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'No se pudo crear el insumo.'));
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>AlmacÃ©n, Stock MÃ­nimo y Kardex</h2>
+        <span className="badge badge-info">Sincronizado con App MÃ³vil AlmacÃ©n</span>
+      </div>
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+
+      <div className="two-col" style={{ marginBottom: '1.6rem' }}>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Insumo / CategorÃ­a</th>
+                <th>Stock Actual</th>
+                <th>MÃ­nimo</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {insumos.map((i) => (
+                <tr key={i.id}>
+                  <td>
+                    <strong>{i.nombre}</strong> ({i.unidad_medida})<br />
+                    <small style={{ color: '#64748b' }}>{i.categoria_insumo?.nombre}</small>
+                  </td>
+                  <td><strong>{i.stock_actual}</strong></td>
+                  <td>{i.stock_minimo}</td>
+                  <td>
+                    {i.stock_actual === 0 ? (
+                      <span className="badge badge-danger">AGOTADO</span>
+                    ) : i.en_alerta ? (
+                      <span className="badge badge-warning">STOCK BAJO</span>
+                    ) : (
+                      <span className="badge badge-success">Ã“PTIMO</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+          {canOperate && (
+            <form onSubmit={registrarMovimiento} className="card">
+              <div className="card-body">
+                <h3>Registrar Entrada / Merma</h3>
+                <div className="form-group">
+                  <label>Insumo</label>
+                  <select value={movForm.insumo_id} onChange={(e) => setMovForm({ ...movForm, insumo_id: e.target.value })}>
+                    {insumos.map((i) => (
+                      <option key={i.id} value={i.id}>{i.nombre} (Actual: {i.stock_actual})</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Tipo de Movimiento</label>
+                  <select value={movForm.tipo} onChange={(e) => setMovForm({ ...movForm, tipo: e.target.value })}>
+                    <option value="ENTRADA">ENTRADA (Abastecimiento directo)</option>
+                    <option value="SALIDA_MERMA">SALIDA_MERMA (Insumo quemado/daÃ±ado)</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Cantidad</label>
+                  <input className="input" type="number" min="1" required value={movForm.cantidad} onChange={(e) => setMovForm({ ...movForm, cantidad: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label>Motivo obligatorio (auditorÃ­a)</label>
+                  <input className="input" required placeholder="Ej. ReposiciÃ³n rÃ¡pida / Masa quemada en horno" value={movForm.motivo} onChange={(e) => setMovForm({ ...movForm, motivo: e.target.value })} />
+                </div>
+                <button className="btn btn-primary" type="submit">Guardar Movimiento</button>
+              </div>
+            </form>
+          )}
+
+          {isAdmin && (
+            <form onSubmit={crearInsumo} className="card">
+              <div className="card-body">
+                <h3>Nuevo Insumo</h3>
+                <div className="form-group">
+                  <label>CategorÃ­a</label>
+                  <select value={nuevoInsumo.categoria_insumo_id} onChange={(e) => setNuevoInsumo({ ...nuevoInsumo, categoria_insumo_id: e.target.value })}>
+                    {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Nombre</label>
+                  <input className="input" required value={nuevoInsumo.nombre} onChange={(e) => setNuevoInsumo({ ...nuevoInsumo, nombre: e.target.value })} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
+                  <div className="form-group">
+                    <label>Unidad</label>
+                    <input className="input" required value={nuevoInsumo.unidad_medida} onChange={(e) => setNuevoInsumo({ ...nuevoInsumo, unidad_medida: e.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <label>Inicial</label>
+                    <input className="input" type="number" min="0" required value={nuevoInsumo.stock_actual} onChange={(e) => setNuevoInsumo({ ...nuevoInsumo, stock_actual: e.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <label>MÃ­nimo</label>
+                    <input className="input" type="number" min="0" required value={nuevoInsumo.stock_minimo} onChange={(e) => setNuevoInsumo({ ...nuevoInsumo, stock_minimo: e.target.value })} />
+                  </div>
+                </div>
+                <button className="btn btn-secondary" type="submit">Registrar Insumo</button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <h3 style={{ marginBottom: '0.7rem' }}>Historial de Movimientos (Kardex â€” movimientos_almacen)</h3>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Insumo</th>
+              <th>Tipo</th>
+              <th>Cant.</th>
+              <th>Ant. â†’ Nuevo</th>
+              <th>Responsable</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {movimientos.map((m) => (
+              <tr key={m.id}>
+                <td><small>{new Date(m.created_at).toLocaleString('es-PE')}</small></td>
+                <td><strong>{m.insumo?.nombre}</strong></td>
+                <td>
+                  <span className={`badge ${m.tipo === 'ENTRADA' ? 'badge-success' : m.tipo === 'SALIDA_MERMA' ? 'badge-danger' : 'badge-warning'}`}>
+                    {m.tipo}
+                  </span>
+                </td>
+                <td><strong>{m.tipo === 'ENTRADA' ? `+${m.cantidad}` : `-${m.cantidad}`}</strong></td>
+                <td>{m.stock_anterior} â†’ <strong>{m.stock_nuevo}</strong></td>
+                <td>{m.usuario?.name || 'Sistema (Web)'}</td>
+                <td>{m.motivo}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\LoginPage.jsx ====================
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { extractErrorMessage } from '../../services/api';
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('admin@laromana.pe');
+  const [password, setPassword] = useState('admin123');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const user = await login(email, password);
+      navigate(user.rol === 'ALMACENERO' ? '/admin/insumos' : '/admin');
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Credenciales invÃ¡lidas.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="container" style={{ maxWidth: 440, marginTop: '2.5rem' }}>
+      <form onSubmit={handleSubmit} className="card">
+        <div className="card-body" style={{ padding: '1.8rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '0.6rem' }}>
+            <ShieldCheck size={42} color="#b91c1c" />
+            <h2>Acceso Administrativo (JWT)</h2>
+            <p style={{ fontSize: '0.85rem', color: '#64748b' }}>SIVCA â€” PizzerÃ­a Artesanal La Romana</p>
+          </div>
+
+          {error && <div className="alert alert-danger">{error}</div>}
+
+          <div className="form-group">
+            <label>Correo institucional</label>
+            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+
+          <div className="form-group">
+            <label>ContraseÃ±a</label>
+            <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+
+          <button className="btn btn-primary" type="submit" disabled={loading}>
+            {loading ? 'Validando JWT...' : 'Iniciar SesiÃ³n'}
+          </button>
+
+          <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '0.8rem', background: '#f8fafc', padding: '0.7rem', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+            <strong>Cuentas de prueba (RBAC):</strong><br />
+            â€¢ <strong>ADMIN:</strong> admin@laromana.pe / admin123<br />
+            â€¢ <strong>SUPERVISOR:</strong> supervisor@laromana.pe / supervisor123<br />
+            â€¢ <strong>ALMACENERO:</strong> almacen@laromana.pe / almacen123
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\OrdenesCompraPage.jsx ====================
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import api, { extractErrorMessage } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+
+export default function OrdenesCompraPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.rol === 'ADMIN';
+  const canReceive = ['ADMIN', 'ALMACENERO'].includes(user?.rol);
+
+  const [ordenes, setOrdenes] = useState([]);
+  const [proveedores, setProveedores] = useState([]);
+  const [insumos, setInsumos] = useState([]);
+  const [proveedorId, setProveedorId] = useState('');
+  const [detalles, setDetalles] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const cargar = async () => {
+    const [resOc, resProv, resIns] = await Promise.all([
+      api.get('/ordenes-compra'),
+      api.get('/proveedores'),
+      api.get('/insumos'),
+    ]);
+    setOrdenes(resOc.data);
+    setProveedores(resProv.data);
+    setInsumos(resIns.data);
+    if (!proveedorId && resProv.data.length > 0) setProveedorId(String(resProv.data[0].id));
+    if (detalles.length === 0 && resIns.data.length > 0) {
+      setDetalles([{ insumo_id: String(resIns.data[0].id), cantidad_solicitada: 20, costo_unitario: 6.5 }]);
+    }
+  };
+
+  useEffect(() => { cargar(); }, []);
+
+  const addLine = () => {
+    if (insumos.length === 0) return;
+    setDetalles((prev) => [...prev, { insumo_id: String(insumos[0].id), cantidad_solicitada: 10, costo_unitario: 5.0 }]);
+  };
+
+  const updateLine = (idx, field, val) => {
+    setDetalles((prev) => prev.map((d, i) => (i === idx ? { ...d, [field]: val } : d)));
+  };
+
+  const removeLine = (idx) => {
+    setDetalles((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const emitirOC = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      const payload = {
+        proveedor_id: Number(proveedorId),
+        detalles: detalles.map((d) => ({
+          insumo_id: Number(d.insumo_id),
+          cantidad_solicitada: Number(d.cantidad_solicitada),
+          costo_unitario: Number(d.costo_unitario),
+        })),
+      };
+      const { data } = await api.post('/admin/ordenes-compra', payload);
+      setMsg(data.message);
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al emitir Orden de Compra.'));
+    }
+  };
+
+  const recibirOC = async (id) => {
+    setMsg('');
+    setErr('');
+    try {
+      const { data } = await api.post(`/ordenes-compra/${id}/recibir`);
+      setMsg(data.message);
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'No se pudo recepcionar la OC.'));
+    }
+  };
+
+  const anularOC = async (id) => {
+    setMsg('');
+    setErr('');
+    try {
+      const { data } = await api.patch(`/admin/ordenes-compra/${id}/anular`);
+      setMsg(data.message);
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'No se pudo anular la OC.'));
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>Ã“rdenes de Compra (Abastecimiento)</h2>
+        <span className="badge badge-warning">Flujo OC: EMITIDA â†’ RECIBIDA (+Kardex)</span>
+      </div>
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+
+      <div className={isAdmin ? 'two-col' : ''}>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CÃ³digo OC</th>
+                <th>Proveedor</th>
+                <th>Insumos Solicitados</th>
+                <th>Total Est.</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ordenes.map((oc) => (
+                <tr key={oc.id}>
+                  <td><strong>{oc.codigo_oc}</strong></td>
+                  <td>{oc.proveedor?.razon_social}</td>
+                  <td>
+                    {oc.detalles?.map((d) => (
+                      <div key={d.id}>
+                        +{d.cantidad_solicitada} {d.insumo?.nombre} (S/ {Number(d.costo_unitario).toFixed(2)})
+                      </div>
+                    ))}
+                  </td>
+                  <td><strong>S/ {Number(oc.total_estimado).toFixed(2)}</strong></td>
+                  <td>
+                    <span className={`badge ${oc.estado === 'RECIBIDA' ? 'badge-success' : oc.estado === 'EMITIDA' ? 'badge-warning' : 'badge-danger'}`}>
+                      {oc.estado}
+                    </span>
+                  </td>
+                  <td>
+                    {oc.estado === 'EMITIDA' && canReceive && (
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        <button className="btn btn-success btn-sm" onClick={() => recibirOC(oc.id)}>
+                          <CheckCircle2 size={14} /> Recibir (+Stock)
+                        </button>
+                        {isAdmin && (
+                          <button className="btn btn-secondary btn-sm" onClick={() => anularOC(oc.id)}>
+                            Anular
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {isAdmin && (
+          <form onSubmit={emitirOC} className="card">
+            <div className="card-body">
+              <h3>Emitir Nueva Orden de Compra</h3>
+              <div className="form-group">
+                <label>Proveedor</label>
+                <select value={proveedorId} onChange={(e) => setProveedorId(e.target.value)} required>
+                  {proveedores.map((p) => (
+                    <option key={p.id} value={p.id}>{p.razon_social} ({p.ruc})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Insumos a solicitar</label>
+                {detalles.map((det, idx) => (
+                  <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.6fr 0.7fr 0.8fr auto', gap: '0.4rem', marginBottom: '0.45rem' }}>
+                    <select value={det.insumo_id} onChange={(e) => updateLine(idx, 'insumo_id', e.target.value)}>
+                      {insumos.map((i) => <option key={i.id} value={i.id}>{i.nombre}</option>)}
+                    </select>
+                    <input className="input" type="number" min="1" value={det.cantidad_solicitada} onChange={(e) => updateLine(idx, 'cantidad_solicitada', e.target.value)} title="Cantidad" />
+                    <input className="input" type="number" step="0.1" min="0.1" value={det.costo_unitario} onChange={(e) => updateLine(idx, 'costo_unitario', e.target.value)} title="Costo S/" />
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => removeLine(idx)} disabled={detalles.length === 1}>
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-secondary btn-sm" onClick={addLine} style={{ alignSelf: 'flex-start' }}>
+                  <Plus size={14} /> Agregar insumo
+                </button>
+              </div>
+
+              <button className="btn btn-primary" type="submit">Emitir Orden de Compra</button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\ProductosPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api, { extractErrorMessage } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+
+export default function ProductosPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.rol === 'ADMIN';
+
+  const [productos, setProductos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [insumos, setInsumos] = useState([]);
+  const [form, setForm] = useState({ categoria_id: '', nombre: '', descripcion: '', precio: 36, imagen_url: '' });
+  const [recetas, setRecetas] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const cargar = async () => {
+    const [p, c, i] = await Promise.all([
+      api.get('/admin/productos'),
+      api.get('/admin/categorias-producto'),
+      api.get('/insumos'),
+    ]);
+    setProductos(p.data);
+    setCategorias(c.data);
+    setInsumos(i.data);
+    if (!form.categoria_id && c.data.length > 0) {
+      setForm((f) => ({ ...f, categoria_id: String(c.data[0].id) }));
+    }
+  };
+
+  useEffect(() => { cargar(); }, []);
+
+  const toggleInsumo = (insumoId) => {
+    setRecetas((prev) =>
+      prev.some((r) => r.insumo_id === insumoId)
+        ? prev.filter((r) => r.insumo_id !== insumoId)
+        : [...prev, { insumo_id: insumoId, cantidad_porciones: 1 }]
+    );
+  };
+
+  const crearProducto = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    if (recetas.length === 0) {
+      setErr('Debes seleccionar al menos un insumo para la receta.');
+      return;
+    }
+    try {
+      await api.post('/admin/productos', {
+        ...form,
+        categoria_id: Number(form.categoria_id),
+        precio: Number(form.precio),
+        recetas,
+      });
+      setMsg('Producto y receta guardados y auditados correctamente.');
+      setForm((f) => ({ ...f, nombre: '', descripcion: '', imagen_url: '' }));
+      setRecetas([]);
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al guardar el producto.'));
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>Pizzas, CategorÃ­as y Recetas</h2>
+        {!isAdmin && <span className="badge badge-warning">Modo Solo Lectura (SUPERVISOR)</span>}
+      </div>
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+
+      <div className={isAdmin ? 'two-col' : ''}>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto / CategorÃ­a</th>
+                <th>Precio</th>
+                <th>Receta (Insumos y Porciones)</th>
+                <th>Stock Calc.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {productos.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <strong>{p.nombre}</strong><br />
+                    <small style={{ color: '#64748b' }}>{p.categoria?.nombre}</small>
+                  </td>
+                  <td><strong>S/ {Number(p.precio).toFixed(2)}</strong></td>
+                  <td>
+                    {p.recetas?.map((r) => (
+                      <span key={r.id} className="badge badge-info" style={{ marginRight: 4, marginBottom: 4 }}>
+                        {r.cantidad_porciones}x {r.insumo?.nombre}
+                      </span>
+                    ))}
+                  </td>
+                  <td>
+                    <span className={`badge ${p.stock_disponible > 0 ? 'badge-success' : 'badge-danger'}`}>
+                      {p.stock_disponible}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {isAdmin && (
+          <form onSubmit={crearProducto} className="card">
+            <div className="card-body">
+              <h3>Nuevo Producto + Receta</h3>
+              <div className="form-group">
+                <label>CategorÃ­a</label>
+                <select value={form.categoria_id} onChange={(e) => setForm({ ...form, categoria_id: e.target.value })}>
+                  {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Nombre</label>
+                <input className="input" required value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>DescripciÃ³n</label>
+                <textarea rows="2" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Precio (S/)</label>
+                <input className="input" type="number" step="0.50" min="1" required value={form.precio} onChange={(e) => setForm({ ...form, precio: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Insumos que consume (1 porciÃ³n c/u)</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                  {insumos.map((ins) => {
+                    const active = recetas.some((r) => r.insumo_id === ins.id);
+                    return (
+                      <button
+                        type="button"
+                        key={ins.id}
+                        onClick={() => toggleInsumo(ins.id)}
+                        className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                      >
+                        {ins.nombre}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <button className="btn btn-primary" type="submit">Guardar Pizza y Receta</button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\ProveedoresPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api, { extractErrorMessage } from '../../services/api';
+
+export default function ProveedoresPage() {
+  const [proveedores, setProveedores] = useState([]);
+  const [form, setForm] = useState({ razon_social: '', ruc: '', telefono: '', contacto: '' });
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const cargar = () => api.get('/proveedores').then((res) => setProveedores(res.data));
+  useEffect(() => { cargar(); }, []);
+
+  const crear = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await api.post('/admin/proveedores', form);
+      setMsg('Proveedor registrado correctamente.');
+      setForm({ razon_social: '', ruc: '', telefono: '', contacto: '' });
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al registrar proveedor.'));
+    }
+  };
+
+  return (
+    <div>
+      <h2 style={{ marginBottom: '1rem' }}>Directorio de Proveedores</h2>
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+      <div className="two-col">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>RazÃ³n Social</th>
+                <th>RUC</th>
+                <th>TelÃ©fono</th>
+                <th>Contacto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {proveedores.map((p) => (
+                <tr key={p.id}>
+                  <td><strong>{p.razon_social}</strong></td>
+                  <td>{p.ruc}</td>
+                  <td>{p.telefono}</td>
+                  <td>{p.contacto}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <form onSubmit={crear} className="card">
+          <div className="card-body">
+            <h3>Nuevo Proveedor</h3>
+            <div className="form-group">
+              <label>RazÃ³n Social</label>
+              <input className="input" required value={form.razon_social} onChange={(e) => setForm({ ...form, razon_social: e.target.value })} />
+            </div>
+            <div className="form-group">
+              <label>RUC (11 dÃ­gitos Ãºnicos)</label>
+              <input className="input" required maxLength={11} minLength={11} value={form.ruc} onChange={(e) => setForm({ ...form, ruc: e.target.value })} />
+            </div>
+            <div className="form-group">
+              <label>TelÃ©fono</label>
+              <input className="input" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
+            </div>
+            <div className="form-group">
+              <label>Contacto</label>
+              <input className="input" value={form.contacto} onChange={(e) => setForm({ ...form, contacto: e.target.value })} />
+            </div>
+            <button className="btn btn-primary" type="submit">Registrar Proveedor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\UsuariosRolesPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api, { extractErrorMessage } from '../../services/api';
+
+export default function UsuariosRolesPage() {
+  const [roles, setRoles] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+  const [form, setForm] = useState({ rol_id: '', name: '', email: '', password: '' });
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const cargar = async () => {
+    const [r, u] = await Promise.all([api.get('/admin/roles'), api.get('/admin/usuarios')]);
+    setRoles(r.data);
+    setUsuarios(u.data);
+    if (!form.rol_id && r.data.length > 0) setForm((f) => ({ ...f, rol_id: String(r.data[0].id) }));
+  };
+
+  useEffect(() => { cargar(); }, []);
+
+  const crearUsuario = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      await api.post('/admin/usuarios', { ...form, rol_id: Number(form.rol_id) });
+      setMsg('Usuario creado con rol RBAC y registrado en auditorÃ­a.');
+      setForm((f) => ({ ...f, name: '', email: '', password: '' }));
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al crear usuario.'));
+    }
+  };
+
+  const toggleActivo = async (u) => {
+    setMsg('');
+    setErr('');
+    try {
+      await api.put(`/admin/usuarios/${u.id}`, { activo: !u.activo });
+      setMsg(`Estado de ${u.name} actualizado.`);
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'Error al actualizar estado.'));
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>GestiÃ³n de Usuarios y Roles (RBAC + JWT)</h2>
+      </div>
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+
+      <div className="kpi-grid" style={{ marginBottom: '1.3rem' }}>
+        {roles.map((r) => (
+          <div key={r.id} className="kpi-card">
+            <div className="kpi-label">Rol {r.nombre} ({r.users_count} usuarios)</div>
+            <div style={{ fontSize: '0.84rem', color: '#475569', marginTop: 6 }}>{r.descripcion}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="two-col">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>AcciÃ³n</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.map((u) => (
+                <tr key={u.id}>
+                  <td><strong>{u.name}</strong></td>
+                  <td>{u.email}</td>
+                  <td>
+                    <span className={`badge ${u.rol?.nombre === 'ADMIN' ? 'badge-purple' : u.rol?.nombre === 'SUPERVISOR' ? 'badge-info' : 'badge-warning'}`}>
+                      {u.rol?.nombre}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`badge ${u.activo ? 'badge-success' : 'badge-danger'}`}>
+                      {u.activo ? 'ACTIVO' : 'INACTIVO'}
+                    </span>
+                  </td>
+                  <td>
+                    <button className="btn btn-secondary btn-sm" onClick={() => toggleActivo(u)}>
+                      {u.activo ? 'Desactivar' : 'Activar'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <form onSubmit={crearUsuario} className="card">
+          <div className="card-body">
+            <h3>Nuevo Usuario Interno</h3>
+            <div className="form-group">
+              <label>Rol RBAC</label>
+              <select value={form.rol_id} onChange={(e) => setForm({ ...form, rol_id: e.target.value })}>
+                {roles.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Nombre completo</label>
+              <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </div>
+            <div className="form-group">
+              <label>Correo institucional</label>
+              <input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </div>
+            <div className="form-group">
+              <label>ContraseÃ±a (mÃ­n. 6 caracteres)</label>
+              <input className="input" type="password" minLength={6} required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            </div>
+            <button className="btn btn-primary" type="submit">Crear Usuario</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\admin\VentasPage.jsx ====================
+import { useEffect, useState } from 'react';
+import api, { extractErrorMessage } from '../../services/api';
+
+const ESTADOS = ['PENDIENTE', 'EN_HORNO', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO'];
+
+export default function VentasPage() {
+  const [ventas, setVentas] = useState([]);
+  const [filtro, setFiltro] = useState('');
+  const [buscar, setBuscar] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const cargar = () => {
+    const params = {};
+    if (filtro) params.estado_pedido = filtro;
+    if (buscar.trim()) params.buscar = buscar.trim();
+    api.get('/admin/ventas', { params }).then((res) => setVentas(res.data));
+  };
+
+  useEffect(() => { cargar(); }, [filtro]);
+
+  const cambiarEstado = async (id, estado_pedido) => {
+    setMsg('');
+    setErr('');
+    try {
+      await api.patch(`/admin/ventas/${id}/estado`, { estado_pedido });
+      setMsg('Estado actualizado y guardado en historial_estados_pedido y auditoria_sistema.');
+      cargar();
+    } catch (error) {
+      setErr(extractErrorMessage(error, 'No se pudo cambiar el estado.'));
+    }
+  };
+
+  const totalRecaudado = ventas.reduce((acc, v) => acc + Number(v.total), 0);
+
+  return (
+    <div>
+      <div className="page-header">
+        <h2>Ventas Realizadas ({ventas.length}) â€” S/ {totalRecaudado.toFixed(2)}</h2>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <input
+            className="input"
+            placeholder="Buscar cÃ³digo o cliente..."
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && cargar()}
+          />
+          <button className="btn btn-secondary btn-sm" onClick={cargar}>Filtrar</button>
+          <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+            <option value="">Todos los estados</option>
+            {ESTADOS.map((e) => <option key={e} value={e}>{e}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {msg && <div className="alert alert-success">{msg}</div>}
+      {err && <div className="alert alert-danger">{err}</div>}
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CÃ³digo / Fecha</th>
+              <th>Cliente y DirecciÃ³n</th>
+              <th>Detalle de Productos</th>
+              <th>MÃ©todo Pago</th>
+              <th>Total</th>
+              <th>Estado Pedido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ventas.map((v) => (
+              <tr key={v.id}>
+                <td>
+                  <strong>{v.codigo_venta}</strong><br />
+                  <small style={{ color: '#64748b' }}>{new Date(v.created_at).toLocaleString('es-PE')}</small>
+                </td>
+                <td>
+                  <strong>{v.cliente?.nombre_completo}</strong><br />
+                  <small style={{ color: '#64748b' }}>{v.cliente?.telefono} â€¢ {v.cliente?.direccion}</small>
+                </td>
+                <td>
+                  {v.detalles?.map((d) => (
+                    <div key={d.id}>{d.cantidad}x {d.producto?.nombre} (S/ {Number(d.subtotal).toFixed(2)})</div>
+                  ))}
+                </td>
+                <td><span className="badge badge-success">{v.metodo_pago?.codigo}</span></td>
+                <td><strong>S/ {Number(v.total).toFixed(2)}</strong></td>
+                <td>
+                  <select
+                    value={v.estado_pedido}
+                    disabled={['ENTREGADO', 'CANCELADO'].includes(v.estado_pedido)}
+                    onChange={(e) => cambiarEstado(v.id, e.target.value)}
+                  >
+                    {ESTADOS.map((e) => <option key={e} value={e}>{e}</option>)}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+
+==================== src\pages\web\CheckoutPage.jsx ====================
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, CreditCard, Trash2 } from 'lucide-react';
+import api, { extractErrorMessage } from '../../services/api';
+import { useCart } from '../../context/CartContext';
+
+const STEPS = ['PENDIENTE', 'EN_HORNO', 'EN_CAMINO', 'ENTREGADO'];
+
+export default function CheckoutPage() {
+  const { items, updateQty, clearCart, totalPrice } = useCart();
+  const [metodos, setMetodos] = useState([]);
+  const [form, setForm] = useState({
+    cliente_nombre: '',
+    cliente_telefono: '',
+    cliente_direccion: '',
+    metodo_pago_id: '',
+    simular_resultado: 'APROBADO',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [comprobante, setComprobante] = useState(null);
+
+  useEffect(() => {
+    api.get('/metodos-pago').then(({ data }) => {
+      setMetodos(data);
+      if (data.length > 0) {
+        setForm((f) => ({ ...f, metodo_pago_id: String(data[0].id) }));
+      }
+    });
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const payload = {
+        ...form,
+        metodo_pago_id: Number(form.metodo_pago_id),
+        items: items.map((i) => ({ producto_id: i.id, cantidad: i.cantidad })),
+      };
+      const { data } = await api.post('/ventas', payload);
+      setComprobante(data.venta);
+      clearCart();
+    } catch (err) {
+      setError(extractErrorMessage(err, 'No se pudo procesar la compra.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (comprobante) {
+    return (
+      <div className="container" style={{ maxWidth: 680 }}>
+        <div className="card">
+          <div className="card-body" style={{ textAlign: 'center', padding: '2rem' }}>
+            <CheckCircle2 size={54} color="#16a34a" style={{ margin: '0 auto' }} />
+            <h2 style={{ color: '#166534' }}>Â¡Compra Confirmada!</h2>
+            <p style={{ color: '#475569' }}>
+              TransacciÃ³n ACID ejecutada: venta registrada, stock de receta descontado en Kardex y evento auditado.
+            </p>
+            <div className="alert alert-success" style={{ marginTop: '0.8rem' }}>
+              Comprobante de Seguimiento: <strong>{comprobante.codigo_venta}</strong>
+            </div>
+            <div style={{ textAlign: 'left', margin: '0.8rem 0', fontSize: '0.92rem' }}>
+              <p><strong>Cliente:</strong> {comprobante.cliente?.nombre_completo}</p>
+              <p><strong>DirecciÃ³n:</strong> {comprobante.cliente?.direccion}</p>
+              <p><strong>MÃ©todo de pago:</strong> {comprobante.metodo_pago?.nombre} ({comprobante.estado_pago})</p>
+              <p><strong>Total pagado:</strong> S/ {Number(comprobante.total).toFixed(2)}</p>
+              <div className="steps-bar">
+                {STEPS.map((st) => (
+                  <span key={st} className={`step-pill ${comprobante.estado_pedido === st ? 'current' : ''}`}>
+                    {st}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.8rem', justifyContent: 'center', marginTop: '1rem' }}>
+              <Link to={`/seguimiento?codigo=${comprobante.codigo_venta}`} className="btn btn-primary">
+                Seguir mi pedido
+              </Link>
+              <Link to="/" className="btn btn-secondary">Volver al menÃº</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      <div className="page-header">
+        <h2>Finalizar Pedido â€” Checkout Simulado</h2>
+        <span className="badge badge-success">TransacciÃ³n ACID + Lock FOR UPDATE</span>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="card">
+          <div className="card-body">
+            <p>Tu carrito estÃ¡ vacÃ­o.</p>
+            <Link to="/" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
+              Ver catÃ¡logo de pizzas
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="two-col">
+          <form onSubmit={handleSubmit} className="card">
+            <div className="card-body">
+              <h3>Datos de Entrega y Pago</h3>
+              {error && <div className="alert alert-danger">{error}</div>}
+
+              <div className="form-group">
+                <label>Nombre completo</label>
+                <input
+                  className="input"
+                  required
+                  value={form.cliente_nombre}
+                  onChange={(e) => setForm({ ...form, cliente_nombre: e.target.value })}
+                  placeholder="Ej. Andrea Torres Paredes"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>TelÃ©fono / WhatsApp</label>
+                <input
+                  className="input"
+                  required
+                  value={form.cliente_telefono}
+                  onChange={(e) => setForm({ ...form, cliente_telefono: e.target.value })}
+                  placeholder="Ej. 991223344"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>DirecciÃ³n de entrega</label>
+                <input
+                  className="input"
+                  required
+                  value={form.cliente_direccion}
+                  onChange={(e) => setForm({ ...form, cliente_direccion: e.target.value })}
+                  placeholder="Ej. Av. MariÃ¡tegui Mz. B Lt. 12, HuaycÃ¡n"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>MÃ©todo de pago simulado</label>
+                <select
+                  value={form.metodo_pago_id}
+                  onChange={(e) => setForm({ ...form, metodo_pago_id: e.target.value })}
+                  required
+                >
+                  {metodos.map((m) => (
+                    <option key={m.id} value={m.id}>{m.nombre}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Escenario de simulaciÃ³n (RN-01 para demostraciÃ³n)</label>
+                <select
+                  value={form.simular_resultado}
+                  onChange={(e) => setForm({ ...form, simular_resultado: e.target.value })}
+                >
+                  <option value="APROBADO">APROBADO â€” Registra venta y descuenta stock ACID</option>
+                  <option value="RECHAZADO">RECHAZADO â€” Retorna HTTP 422 sin descontar stock</option>
+                </select>
+              </div>
+
+              <button className="btn btn-primary" type="submit" disabled={loading}>
+                <CreditCard size={17} />
+                {loading ? 'Validando transacciÃ³n...' : `Confirmar Pago â€” S/ ${totalPrice.toFixed(2)}`}
+              </button>
+            </div>
+          </form>
+
+          <div className="card">
+            <div className="card-body">
+              <h3>Resumen del Carrito</h3>
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    borderBottom: '1px solid #e2e8f0',
+                    paddingBottom: '0.6rem',
+                  }}
+                >
+                  <div>
+                    <strong>{item.nombre}</strong>
+                    <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                      S/ {Number(item.precio).toFixed(2)} c/u (mÃ¡x. {item.stock_disponible})
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => updateQty(item.id, -1)}>
+                      {item.cantidad === 1 ? <Trash2 size={14} /> : '-'}
+                    </button>
+                    <strong>{item.cantidad}</strong>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => updateQty(item.id, 1)}>
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.15rem', fontWeight: 800, marginTop: '0.5rem' }}>
+                <span>TOTAL</span>
+                <span style={{ color: '#b91c1c' }}>S/ {totalPrice.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+==================== src\pages\web\HomePage.jsx ====================
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ShoppingCart, CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import api from '../../services/api';
+import { useCart } from '../../context/CartContext';
+
+export default function HomePage() {
+  const [categorias, setCategorias] = useState([]);
+  const [productos, setProductos] = useState([]);
+  const [catActiva, setCatActiva] = useState('ALL');
+  const [loading, setLoading] = useState(true);
+  const { addToCart, totalItems, totalPrice } = useCart();
+
+  const cargarCatalogo = () => {
+    setLoading(true);
+    api.get('/catalogo')
+      .then(({ data }) => {
+        setCategorias(data.categorias || []);
+        setProductos(data.productos || []);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { cargarCatalogo(); }, []);
+
+  const visibles = catActiva === 'ALL'
+    ? productos
+    : productos.filter((p) => String(p.categoria_id) === String(catActiva));
+
+  return (
+    <div className="container">
+      <section className="hero">
+        <div>
+          <h1>Pizzas Artesanales al Horno</h1>
+          <p>
+            Stock calculado en vivo a partir de los insumos reales del almacÃ©n. Si un ingrediente llega a cero,
+            la pizza se bloquea automÃ¡ticamente para evitar quiebres de stock.
+          </p>
+        </div>
+        {totalItems > 0 && (
+          <Link to="/checkout" className="btn" style={{ background: '#fff', color: '#991b1b' }}>
+            <ShoppingCart size={18} />
+            Ir a pagar ({totalItems}) â€” S/ {totalPrice.toFixed(2)}
+          </Link>
+        )}
+      </section>
+
+      <div className="page-header" style={{ marginBottom: '0.8rem' }}>
+        <h2>MenÃº Disponible Hoy</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span className="badge badge-success">Sincronizado con API Laravel</span>
+          <button className="btn btn-secondary btn-sm" onClick={cargarCatalogo}>
+            <RefreshCw size={14} /> Actualizar stock
+          </button>
+        </div>
+      </div>
+
+      <div className="tabs">
+        <button className={`tab ${catActiva === 'ALL' ? 'active' : ''}`} onClick={() => setCatActiva('ALL')}>
+          Todos
+        </button>
+        {categorias.map((c) => (
+          <button
+            key={c.id}
+            className={`tab ${String(catActiva) === String(c.id) ? 'active' : ''}`}
+            onClick={() => setCatActiva(c.id)}
+          >
+            {c.nombre}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p>Cargando catÃ¡logo en tiempo real...</p>
+      ) : (
+        <div className="grid-products">
+          {visibles.map((p) => (
+            <article key={p.id} className="card" style={{ opacity: p.disponible ? 1 : 0.78 }}>
+              <img
+                src={p.imagen_url || 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80'}
+                alt={p.nombre}
+                className="product-img"
+              />
+              <div className="card-body">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.4rem' }}>
+                  <div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>
+                      {p.categoria}
+                    </div>
+                    <h3 style={{ fontSize: '1.05rem' }}>{p.nombre}</h3>
+                  </div>
+                  {p.disponible ? (
+                    <span className={`badge ${p.stock_disponible <= 5 ? 'badge-warning' : 'badge-success'}`}>
+                      <CheckCircle2 size={12} /> Stock: {p.stock_disponible}
+                    </span>
+                  ) : (
+                    <span className="badge badge-danger">
+                      <XCircle size={12} /> Agotado
+                    </span>
+                  )}
+                </div>
+
+                <p style={{ fontSize: '0.86rem', color: '#64748b', flex: 1 }}>
+                  {p.disponible ? p.descripcion : (p.motivo_agotado || 'Bloqueada por falta de insumos en almacÃ©n.')}
+                </p>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.4rem' }}>
+                  <span className="price" style={!p.disponible ? { color: '#64748b' } : undefined}>
+                    S/ {Number(p.precio).toFixed(2)}
+                  </span>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    disabled={!p.disponible}
+                    onClick={() => addToCart(p)}
+                  >
+                    <ShoppingCart size={14} /> {p.disponible ? 'Agregar' : 'Sin stock'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+==================== src\pages\web\TrackingPage.jsx ====================
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, Clock } from 'lucide-react';
+import api, { extractErrorMessage } from '../../services/api';
+
+const STEPS = ['PENDIENTE', 'EN_HORNO', 'EN_CAMINO', 'ENTREGADO'];
+
+export default function TrackingPage() {
+  const [params] = useSearchParams();
+  const [codigo, setCodigo] = useState(params.get('codigo') || 'VTA-2026-0008');
+  const [venta, setVenta] = useState(null);
+  const [error, setError] = useState('');
+
+  const buscar = async (cod) => {
+    if (!cod.trim()) return;
+    setError('');
+    setVenta(null);
+    try {
+      const { data } = await api.get(`/ventas/codigo/${encodeURIComponent(cod.trim())}`);
+      setVenta(data);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Pedido no encontrado.'));
+    }
+  };
+
+  useEffect(() => {
+    if (params.get('codigo')) buscar(params.get('codigo'));
+  }, [params]);
+
+  const currentIdx = venta ? STEPS.indexOf(venta.estado_pedido) : -1;
+
+  return (
+    <div className="container" style={{ maxWidth: 720 }}>
+      <h2 style={{ marginBottom: '1rem' }}>Seguimiento de Pedido en Tiempo Real</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          buscar(codigo);
+        }}
+        style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.4rem' }}
+      >
+        <input
+          className="input"
+          style={{ flex: 1 }}
+          placeholder="Ingresa tu cÃ³digo (ej. VTA-2026-0008)"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value)}
+        />
+        <button className="btn btn-primary" type="submit">
+          <Search size={16} /> Buscar
+        </button>
+      </form>
+
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {venta && (
+        <div className="card">
+          <div className="card-body">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3>Pedido {venta.codigo_venta}</h3>
+              <span className="badge badge-info">{venta.estado_pedido}</span>
+            </div>
+
+            <div className="steps-bar">
+              {STEPS.map((st, idx) => (
+                <span
+                  key={st}
+                  className={`step-pill ${idx < currentIdx ? 'done' : idx === currentIdx ? 'current' : ''}`}
+                >
+                  {st}
+                </span>
+              ))}
+            </div>
+
+            <div style={{ marginTop: '0.6rem', fontSize: '0.92rem' }}>
+              <p><strong>Cliente:</strong> {venta.cliente?.nombre_completo} ({venta.cliente?.telefono})</p>
+              <p><strong>DirecciÃ³n:</strong> {venta.cliente?.direccion}</p>
+              <p><strong>Pago:</strong> {venta.metodo_pago?.nombre} ({venta.estado_pago})</p>
+            </div>
+
+            <hr style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '0.5rem 0' }} />
+            <strong>Detalle del pedido:</strong>
+            <ul style={{ paddingLeft: '1.25rem', fontSize: '0.9rem' }}>
+              {venta.detalles?.map((d) => (
+                <li key={d.id}>
+                  {d.cantidad}x {d.producto?.nombre} â€” S/ {Number(d.subtotal).toFixed(2)}
+                </li>
+              ))}
+            </ul>
+            <p style={{ fontWeight: 800, fontSize: '1.1rem', color: '#b91c1c' }}>
+              Total: S/ {Number(venta.total).toFixed(2)}
+            </p>
+
+            {venta.historial_estados?.length > 0 && (
+              <>
+                <hr style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '0.5rem 0' }} />
+                <strong style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Clock size={15} /> LÃ­nea de tiempo (historial_estados_pedido):
+                </strong>
+                <ul style={{ paddingLeft: '1.25rem', fontSize: '0.84rem', color: '#475569' }}>
+                  {venta.historial_estados.map((h) => (
+                    <li key={h.id}>
+                      <strong>{h.estado_nuevo}</strong>
+                      {h.estado_anterior ? ` (desde ${h.estado_anterior})` : ' (registro inicial)'}
+                      {' â€” '}{new Date(h.created_at).toLocaleString('es-PE')}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+==================== src\services\api.js ====================
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api',
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('sivca_jwt');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const isAuthRoute = error.config?.url?.includes('/auth/login');
+    if (status === 401 && !isAuthRoute) {
+      localStorage.removeItem('sivca_jwt');
+      localStorage.removeItem('sivca_user');
+      if (window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export function extractErrorMessage(err, fallback = 'OcurriÃ³ un error inesperado.') {
+  const data = err?.response?.data;
+  if (!data) return fallback;
+  if (data.errors) {
+    const firstKey = Object.keys(data.errors)[0];
+    if (firstKey && Array.isArray(data.errors[firstKey])) {
+      return data.errors[firstKey][0];
+    }
+  }
+  return data.message || fallback;
+}
+
+export default api;
+
