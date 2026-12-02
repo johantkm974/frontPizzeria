@@ -5,6 +5,8 @@ import {
   Package,
   ClipboardList,
   Pizza,
+  Image as ImageIcon,
+  BadgePercent,
   Truck,
   Users,
   FileSearch,
@@ -58,6 +60,17 @@ export default function AdminLayout() {
           <NavLink to="/admin/productos" className="sidebar-link">
             <Pizza size={17} /> Pizzas y Recetas
           </NavLink>
+        )}
+
+        {isGerencia && (
+          <>
+            <NavLink to="/admin/banners" className="sidebar-link">
+              <ImageIcon size={17} /> Banners Web
+            </NavLink>
+            <NavLink to="/admin/promociones" className="sidebar-link">
+              <BadgePercent size={17} /> Promociones
+            </NavLink>
+          </>
         )}
 
         {isAdmin && (

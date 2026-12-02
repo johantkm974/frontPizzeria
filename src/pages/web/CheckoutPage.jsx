@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Trash2 } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
 import { useCart } from '../../context/CartContext';
+import { precioCobrar, precioLista, tieneDescuento, pctDescuento, soles } from '../../utils/precios';
 
 const STEPS = ['PENDIENTE', 'EN_HORNO', 'EN_CAMINO', 'ENTREGADO'];
 
@@ -191,7 +192,20 @@ export default function CheckoutPage() {
                   <div>
                     <strong>{item.nombre}</strong>
                     <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                      S/ {Number(item.precio).toFixed(2)} c/u (máx. {item.stock_disponible})
+                      {tieneDescuento(item) ? (
+                        <>
+                          <s>{soles(precioLista(item))}</s>{' '}
+                          <strong style={{ color: '#b91c1c' }}>{soles(precioCobrar(item))}</strong> c/u
+                        </>
+                      ) : (
+                        `${soles(precioCobrar(item))} c/u`
+                      )}{' '}
+                      (máx. {item.stock_disponible})
+                      {tieneDescuento(item) && (
+                        <span className="badge badge-promo" style={{ marginLeft: 6 }}>
+                          -{pctDescuento(item)}%{item.promocion ? ` · ${item.promocion}` : ''}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -209,6 +223,9 @@ export default function CheckoutPage() {
                 <span>TOTAL</span>
                 <span style={{ color: '#b91c1c' }}>S/ {totalPrice.toFixed(2)}</span>
               </div>
+              <small style={{ display: 'block', color: '#64748b', marginTop: '0.35rem' }}>
+                Descuentos vigentes aplicados. El importe final lo confirma el servidor al registrar la venta.
+              </small>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { precioCobrar } from '../utils/precios';
 
 const CartContext = createContext(null);
 
@@ -41,7 +42,8 @@ export function CartProvider({ children }) {
   const clearCart = () => setItems([]);
 
   const totalItems = items.reduce((acc, i) => acc + i.cantidad, 0);
-  const totalPrice = items.reduce((acc, i) => acc + Number(i.precio) * i.cantidad, 0);
+  // El total usa el precio final que calculó el servidor (con promo aplicada).
+  const totalPrice = items.reduce((acc, i) => acc + precioCobrar(i) * i.cantidad, 0);
 
   return (
     <CartContext.Provider
