@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, X, Percent, BadgePercent, Plus } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 import { useAuth } from '../../context/AuthContext';
 
 const EMPTY_FORM = {
@@ -170,8 +171,7 @@ export default function PromocionesPage() {
         {!isAdmin && <span className="badge badge-warning">Modo Solo Lectura (SUPERVISOR)</span>}
       </div>
 
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
 
       <div className={isAdmin ? 'two-col' : ''}>
         <div className="table-wrap table-compact">

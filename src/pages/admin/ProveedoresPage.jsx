@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 
 export default function ProveedoresPage() {
   const [proveedores, setProveedores] = useState([]);
@@ -27,8 +28,7 @@ export default function ProveedoresPage() {
   return (
     <div>
       <h2 style={{ marginBottom: '1rem' }}>Directorio de Proveedores</h2>
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
       <div className="two-col">
         <div className="table-wrap">
           <table>

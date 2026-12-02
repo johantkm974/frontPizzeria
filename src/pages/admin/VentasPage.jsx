@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 
 const ESTADOS = ['PENDIENTE', 'EN_HORNO', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO'];
 
@@ -53,8 +54,7 @@ export default function VentasPage() {
         </div>
       </div>
 
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
 
       <div className="table-wrap">
         <table>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 
 export default function UsuariosRolesPage() {
   const [roles, setRoles] = useState([]);
@@ -48,8 +49,7 @@ export default function UsuariosRolesPage() {
       <div className="page-header">
         <h2>Gestión de Usuarios y Roles (RBAC + JWT)</h2>
       </div>
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
 
       <div className="kpi-grid" style={{ marginBottom: '1.3rem' }}>
         {roles.map((r) => (

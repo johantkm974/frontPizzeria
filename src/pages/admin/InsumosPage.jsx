@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 import { useAuth } from '../../context/AuthContext';
 
 export default function InsumosPage() {
@@ -78,8 +79,7 @@ export default function InsumosPage() {
         <h2>Almacén, Stock Mínimo y Kardex</h2>
         <span className="badge badge-info">Sincronizado con App Móvil Almacén</span>
       </div>
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
 
       <div className="two-col" style={{ marginBottom: '1.6rem' }}>
         <div className="table-wrap">

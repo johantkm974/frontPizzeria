@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
+import Toaster from '../../components/Toaster';
 import { useAuth } from '../../context/AuthContext';
 
 export default function OrdenesCompraPage() {
@@ -97,8 +98,7 @@ export default function OrdenesCompraPage() {
         <h2>Órdenes de Compra (Abastecimiento)</h2>
         <span className="badge badge-warning">Flujo OC: EMITIDA → RECIBIDA (+Kardex)</span>
       </div>
-      {msg && <div className="alert alert-success">{msg}</div>}
-      {err && <div className="alert alert-danger">{err}</div>}
+      <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
 
       <div className={isAdmin ? 'two-col' : ''}>
         <div className="table-wrap">
