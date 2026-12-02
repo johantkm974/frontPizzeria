@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pencil, X, Percent, BadgePercent, Plus } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
 import Toaster from '../../components/Toaster';
+import useConfirmacion from '../../components/Confirmacion';
 import { useAuth } from '../../context/AuthContext';
 
 const EMPTY_FORM = {
@@ -31,6 +32,7 @@ export default function PromocionesPage() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const { confirmar, dialogo } = useConfirmacion();
 
   const cargar = async () => {
     const [p, prods, cats] = await Promise.all([
@@ -125,7 +127,17 @@ export default function PromocionesPage() {
     setErr('');
     try {
       if (promo.activo) {
-        if (!window.confirm(`¿Desactivar la promoción «${promo.nombre}»? Dejará de aplicarse en nuevas ventas.`)) return;
+        const ok = await confirmar({
+          titulo: 'Desactivar promoción',
+          mensaje: `¿Desactivar la promoción «${promo.nombre}»?`,
+          detalle: [
+            'Dejará de aplicarse en nuevas ventas.',
+            'Las ventas ya registradas conservan su descuento.',
+          ],
+          icono: 'alerta',
+          textoOk: 'Desactivar',
+        });
+        if (!ok) return;
         await api.delete(`/admin/promociones/${promo.id}`);
         setMsg(`Promoción «${promo.nombre}» desactivada.`);
       } else {
@@ -172,6 +184,7 @@ export default function PromocionesPage() {
       </div>
 
       <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
+      {dialogo}
 
       <div className={isAdmin ? 'two-col' : ''}>
         <div className="table-wrap table-compact">

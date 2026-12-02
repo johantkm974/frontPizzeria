@@ -786,3 +786,91 @@ tr:last-child td { border-bottom: none; }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; transition: none; }
 }
+
+/* ============ Modal de confirmación (sustituye a window.confirm) ============
+   El confirm nativo es un cuadro del navegador, no hereda este diseño. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100; /* por encima del toast (1000) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  animation: modal-fondo 0.18s ease;
+}
+
+.modal-caja {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  animation: modal-entra 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem 0.35rem;
+}
+
+.modal-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+.modal-icono.es-peligro { background: #fee2e2; color: var(--danger); }
+.modal-icono.es-info { background: #fef3c7; color: var(--warning); }
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.modal-cuerpo { padding: 0.2rem 1.1rem 0.9rem 3.25rem; }
+.modal-mensaje { margin: 0 0 0.55rem; font-size: 0.92rem; color: var(--text); line-height: 1.45; }
+
+.modal-detalle {
+  margin: 0;
+  padding-left: 1.05rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.modal-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0.8rem 1.1rem;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+@keyframes modal-entra {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modal-fondo { from { opacity: 0; } to { opacity: 1; } }
+
+/* Móvil: botones a todo el ancho para tocar con el pulgar */
+@media (max-width: 760px) {
+  .modal-caja { width: 100%; }
+  .modal-cuerpo { padding-left: 1.1rem; }
+  .modal-pie .btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal-caja { animation: none; }
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Upload, Trash2, Pencil, X, Image as ImageIcon, Plus, RotateCcw, ArrowUp, ArrowDown } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
 import Toaster from '../../components/Toaster';
+import useConfirmacion from '../../components/Confirmacion';
 import { useAuth } from '../../context/AuthContext';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -40,6 +41,7 @@ export default function BannersPage() {
   const [purgando, setPurgando] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const { confirmar, dialogo } = useConfirmacion();
 
   const cargar = async () => {
     const { data } = await api.get('/admin/banners');
@@ -192,7 +194,14 @@ export default function BannersPage() {
   };
 
   const desactivar = async (b) => {
-    if (!window.confirm(`¿Desactivar el banner «${b.titulo}»? Dejará de mostrarse en el sitio web.`)) return;
+    const ok = await confirmar({
+      titulo: 'Desactivar banner',
+      mensaje: `¿Desactivar el banner «${b.titulo}»?`,
+      detalle: ['Dejará de mostrarse en el sitio web.', 'Puedes volver a activarlo cuando quieras.'],
+      icono: 'alerta',
+      textoOk: 'Desactivar',
+    });
+    if (!ok) return;
     setMsg('');
     setErr('');
     try {
@@ -209,12 +218,17 @@ export default function BannersPage() {
    * orden y activo). Los banners creados por el admin NO se eliminan.
    */
   const restaurarDefaults = async () => {
-    const ok = window.confirm(
-      '¿Restaurar los banners por defecto?\n\n' +
-        '• Los 3 banners originales volverán tal cual estaban (texto, imagen externa y orden).\n' +
-        '• Si les habías subido una imagen propia, esa se elimina de Cloudinary.\n' +
-        '• Los banners que hayas creado tú se mantienen.'
-    );
+    const ok = await confirmar({
+      titulo: 'Restaurar banners por defecto',
+      mensaje: '¿Restaurar los 3 banners por defecto?',
+      detalle: [
+        'Volverán tal cual estaban (texto, imagen externa y orden).',
+        'Si les habías subido una imagen propia, esa se elimina de Cloudinary.',
+        'Los banners que hayas creado tú se mantienen.',
+      ],
+      icono: 'restaurar',
+      textoOk: 'Restaurar',
+    });
     if (!ok) return;
 
     setMsg('');
@@ -255,11 +269,16 @@ export default function BannersPage() {
    * Solo aparece para los 3 por defecto (los demás dan 422 en el servidor).
    */
   const restaurarUno = async (b) => {
-    const ok = window.confirm(
-      `¿Restaurar el banner «${b.titulo}»?\n\n` +
-        'Volverá tal cual estaba originalmente (texto, imagen y estado).\n' +
-        'Si le habías subido una imagen propia, esa se elimina de Cloudinary.'
-    );
+    const ok = await confirmar({
+      titulo: 'Restaurar banner',
+      mensaje: `¿Restaurar el banner «${b.titulo}»?`,
+      detalle: [
+        'Volverá tal cual estaba originalmente (texto, imagen y estado).',
+        'Si le habías subido una imagen propia, esa se elimina de Cloudinary.',
+      ],
+      icono: 'restaurar',
+      textoOk: 'Restaurar',
+    });
     if (!ok) return;
 
     setMsg('');
@@ -282,11 +301,15 @@ export default function BannersPage() {
    * Si está activo, el servidor responde 422.
    */
   const eliminarPermanente = async (b) => {
-    const ok = window.confirm(
-      `¿Eliminar DEFINITIVAMENTE el banner «${b.titulo}»?\n\n` +
-        'Se borra de la base de datos y su imagen se elimina de Cloudinary.\n' +
-        'Esta acción no se puede deshacer.'
-    );
+    const ok = await confirmar({
+      titulo: 'Eliminar definitivamente',
+      mensaje: `¿Eliminar DEFINITIVAMENTE el banner «${b.titulo}»?`,
+      detalle: [
+        'Se borra de la base de datos y su imagen se elimina de Cloudinary.',
+        'Esta acción no se puede deshacer.',
+      ],
+      textoOk: 'Eliminar',
+    });
     if (!ok) return;
 
     setMsg('');
@@ -309,11 +332,15 @@ export default function BannersPage() {
     const n = banners.filter((b) => !b.activo).length;
     if (n === 0) return;
 
-    const ok = window.confirm(
-      `¿Eliminar los ${n} banner(s) desactivados?\n\n` +
-        'Se borran de la base de datos y sus imágenes se eliminan de Cloudinary.\n' +
-        'Esta acción no se puede deshacer.'
-    );
+    const ok = await confirmar({
+      titulo: 'Purgar banners desactivados',
+      mensaje: `¿Eliminar los ${n} banner(s) desactivados?`,
+      detalle: [
+        'Se borran de la base de datos y sus imágenes se eliminan de Cloudinary.',
+        'Esta acción no se puede deshacer.',
+      ],
+      textoOk: `Eliminar ${n}`,
+    });
     if (!ok) return;
 
     setMsg('');
@@ -376,6 +403,7 @@ export default function BannersPage() {
       </div>
 
       <Toaster msg={msg} err={err} onLimpiar={() => { setMsg(''); setErr(''); }} />
+      {dialogo}
 
       <div className={isAdmin ? 'two-col' : ''}>
         <div className="table-wrap table-compact">
