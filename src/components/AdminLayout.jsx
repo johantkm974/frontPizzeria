@@ -91,9 +91,9 @@ export default function AdminLayout() {
         )}
 
         <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #1e293b' }}>
-          <NavLink to="/" className="sidebar-link">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="sidebar-link">
             <ExternalLink size={17} /> Ver Sitio Web
-          </NavLink>
+          </a>
           <button
             onClick={handleLogout}
             className="sidebar-link"
